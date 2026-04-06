@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import * as financialService from "../services/financial.service";
 import { recordFilterSchema } from "../validators/record-filter.validator";
+import { AuthenticatedRequest } from "../types/authenticated-request";
 
 const getIdParam = (value: string | string[] | undefined): string => {
   if (Array.isArray(value)) {
@@ -9,7 +10,7 @@ const getIdParam = (value: string | string[] | undefined): string => {
   return value ?? "";
 };
 
-export const createRecord = async (req: Request, res: Response) => {
+export const createRecord = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const result = await financialService.createRecord(req.body, req.user!);
     return res.status(201).json(result);
@@ -19,7 +20,7 @@ export const createRecord = async (req: Request, res: Response) => {
   }
 };
 
-export const getRecords = async (req: Request, res: Response) => {
+export const getRecords = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const filtersResult = recordFilterSchema.safeParse(req.query);
     if (!filtersResult.success) {
@@ -37,7 +38,7 @@ export const getRecords = async (req: Request, res: Response) => {
   }
 };
 
-export const getRecordById = async (req: Request, res: Response) => {
+export const getRecordById = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const result = await financialService.getRecordById(getIdParam(req.params.id), req.user!);
     return res.status(200).json(result);
@@ -48,7 +49,7 @@ export const getRecordById = async (req: Request, res: Response) => {
   }
 };
 
-export const updateRecord = async (req: Request, res: Response) => {
+export const updateRecord = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const result = await financialService.updateRecord(getIdParam(req.params.id), req.body, req.user!);
     return res.status(200).json(result);
@@ -59,7 +60,7 @@ export const updateRecord = async (req: Request, res: Response) => {
   }
 };
 
-export const deleteRecord = async (req: Request, res: Response) => {
+export const deleteRecord = async (req: AuthenticatedRequest, res: Response) => {
   try {
     await financialService.deleteRecord(getIdParam(req.params.id), req.user!);
     return res.status(204).send();
@@ -70,7 +71,7 @@ export const deleteRecord = async (req: Request, res: Response) => {
   }
 };
 
-export const getDashboardSummary = async (req: Request, res: Response) => {
+export const getDashboardSummary = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const filtersResult = recordFilterSchema.safeParse(req.query);
     if (!filtersResult.success) {

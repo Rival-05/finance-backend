@@ -1,8 +1,9 @@
 import { Role } from "@prisma/client";
 import { Request, Response, NextFunction } from "express";
+import { AuthenticatedRequest } from "../types/authenticated-request";
 
 export const authorize = (...roles: Role[]) => {
-  return (req: Request, res: Response, next: NextFunction) => {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     if (!req.user) {
       return res.status(401).json({ message: "Unauthorized" });
     }
