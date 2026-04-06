@@ -15,7 +15,30 @@ type LoginInput = {
     password: string;
 };
 
-export const signup = async (input: SignupInput) => {
+type UserInput = {
+    name: string;
+    email: string;
+    password: string;
+    role?: Role;
+};
+
+const toSafeUser = (user: {
+    id: string;
+    name: string;
+    email: string;
+    role: Role;
+    createdAt: Date;
+    updatedAt: Date;
+}) => ({
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+});
+
+const createUserRecord = async (input: UserInput) => {
     const existing = await prisma.user.findUnique({ where: { email: input.email } });
     if (existing) {
         throw new Error("Email already in use");
@@ -23,7 +46,7 @@ export const signup = async (input: SignupInput) => {
 
     const password = await bcrypt.hash(input.password, 10);
 
-    const user = await prisma.user.create({
+    return prisma.user.create({
         data: {
             name: input.name,
             email: input.email,
@@ -31,18 +54,38 @@ export const signup = async (input: SignupInput) => {
             role: input.role ?? Role.VIEWER,
         },
     });
+};
+
+export const signup = async (input: SignupInput) => {
+    const user = await createUserRecord(input);
 
     const token = signToken({ id: user.id, email: user.email, role: user.role });
 
     return {
         token,
-        user: {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
-        },
+        user: toSafeUser(user),
     };
+};
+
+export const createUser = async (input: UserInput) => {
+    const user = await createUserRecord(input);
+    return toSafeUser(user);
+};
+
+export const listUsers = async () => {
+    const users = await prisma.user.findMany({
+        orderBy: { createdAt: "desc" },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            createdAt: true,
+            updatedAt: true,
+        },
+    });
+
+    return users.map(toSafeUser);
 };
 
 export const login = async (input: LoginInput) => {
@@ -60,11 +103,6 @@ export const login = async (input: LoginInput) => {
 
     return {
         token,
-        user: {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
-        },
+        user: toSafeUser(user),
     };
 };

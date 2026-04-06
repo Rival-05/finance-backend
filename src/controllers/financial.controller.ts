@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import * as financialService from "../services/financial.service";
+import { recordFilterSchema } from "../validators/record-filter.validator";
 
 const getIdParam = (value: string | string[] | undefined): string => {
   if (Array.isArray(value)) {
@@ -20,7 +21,15 @@ export const createRecord = async (req: Request, res: Response) => {
 
 export const getRecords = async (req: Request, res: Response) => {
   try {
-    const result = await financialService.getRecords(req.user!);
+    const filtersResult = recordFilterSchema.safeParse(req.query);
+    if (!filtersResult.success) {
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: filtersResult.error.issues.map((issue) => issue.message),
+      });
+    }
+
+    const result = await financialService.getRecords(req.user!, filtersResult.data);
     return res.status(200).json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not fetch records";
@@ -63,7 +72,15 @@ export const deleteRecord = async (req: Request, res: Response) => {
 
 export const getDashboardSummary = async (req: Request, res: Response) => {
   try {
-    const summary = await financialService.getDashboardSummary(req.user!);
+    const filtersResult = recordFilterSchema.safeParse(req.query);
+    if (!filtersResult.success) {
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: filtersResult.error.issues.map((issue) => issue.message),
+      });
+    }
+
+    const summary = await financialService.getDashboardSummary(req.user!, filtersResult.data);
     return res.status(200).json(summary);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not fetch dashboard summary";

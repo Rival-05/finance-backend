@@ -15,7 +15,7 @@ router.use(authenticate);
 
 router.get(
   "/dashboard/summary",
-  authorize(Role.ADMIN, Role.ANALYST, Role.VIEWER),
+  authorize(Role.ADMIN, Role.ANALYST),
   financialController.getDashboardSummary,
 );
 
