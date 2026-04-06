@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  ANALYST
+  VIEWER
+}
+
+enum RecordType {
+  INCOME
+  EXPENSE
+}
+
+model User {
+  id         String            @id @default(cuid())
+  name       String
+  email      String            @unique
+  password   String
+  role       Role              @default(VIEWER)
+  records    FinancialRecord[]
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+}
+
+model FinancialRecord {
+  id         String     @id @default(cuid())
+  amount     Decimal    @db.Decimal(12, 2)
+  type       RecordType
+  category   String
+  date       DateTime
+  notes      String?
+  userId     String
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([userId])
+  @@index([date])
+  @@index([type])
+}
